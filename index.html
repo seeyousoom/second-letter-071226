@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>두 번째 기록 — 수민</title>
+  <style>
+    @font-face {
+      font-family: 'CustomMaruBuri';
+      src: url('./MaruBuri-Bold.otf') format('opentype');
+      font-weight: 700;
+      font-style: normal;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: #eef2f6;
+      color: #24303e;
+      font-family: 'CustomMaruBuri', 'MaruBuri', Georgia, serif;
+      display: flex;
+      justify-content: center;
+      padding: 40px 20px 90px;
+      min-height: 100vh;
+    }
+
+    .postcard-stack {
+      width: 100%;
+      max-width: 540px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* 상단 바: 단계 표시 및 언어 전환 */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      letter-spacing: 0.06em;
+      color: #6f8299;
+    }
+
+    .step-indicator {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: #c5d1df;
+      transition: all 0.3s ease;
+    }
+
+    .step-dot.active {
+      width: 18px;
+      border-radius: 4px;
+      background-color: #778da9;
+    }
+
+    .lang-switch {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .lang-btn {
+      background: none;
+      border: none;
+      font-family: inherit;
+      font-size: inherit;
+      letter-spacing: inherit;
+      color: #6f8299;
+      cursor: pointer;
+      padding: 2px 4px;
+      transition: color 0.2s ease;
+    }
+
+    .lang-btn:hover {
+      color: #778da9;
+    }
+
+    .lang-btn.active {
+      color: #24303e;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    /* 화면 전환 애니메이션 */
+    .stage {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      animation: cardEnter 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes cardEnter {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* 1단계: LP 회전 + 추천 곡 3개 + 편지 아이콘 */
+    .lp-stage {
+      min-height: 70vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+    }
+
+    .vinyl-disc {
+      width: 224px;
+      height: 224px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at center,
+          #f8fafc 0 34px,
+          #778da9 35px 38px,
+          #263445 39px 68px,
+          #35475c 69px 70px,
+          #263445 71px 102px,
+          #35475c 103px 104px,
+          #263445 105px 111px,
+          transparent 112px
+        ),
+        conic-gradient(
+          from 0deg,
+          rgba(255, 255, 255, 0.1) 0deg 45deg,
+          transparent 45deg 160deg,
+          rgba(255, 255, 255, 0.07) 160deg 210deg,
+          transparent 210deg 360deg
+        ),
+        #1e2936;
+      box-shadow:
+        0 18px 40px rgba(36, 48, 62, 0.16),
+        0 4px 12px rgba(119, 141, 169, 0.18);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: spinLP 9s linear infinite;
+    }
+
+    .vinyl-disc::before {
+      content: "";
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      background-color: #fbfcfd;
+      border: 1px solid #b8c7d9;
+      box-shadow: inset 0 0 0 4px #dce4ee;
+    }
+
+    .vinyl-disc::after {
+      content: "";
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background-color: #eef2f6;
+      border: 1px solid #778da9;
+    }
+
+    @keyframes spinLP {
+      from {
+        transform: rotate(0deg);
+      }
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* 오늘의 추천 곡 리스트 */
+    .rec-box {
+      width: 100%;
+      max-width: 340px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .rec-title {
+      font-size: 0.76rem;
+      letter-spacing: 0.06em;
+      color: #6f8299;
+      margin-bottom: 2px;
+    }
+
+    .rec-links {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .rec-link {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      text-decoration: none;
+      color: #24303e;
+      background-color: #fbfcfd;
+      border: 1px solid #cad5e2;
+      border-radius: 4px;
+      padding: 10px 14px;
+      font-size: 0.8rem;
+      box-shadow: 0 4px 12px rgba(119, 141, 169, 0.08);
+      transition: all 0.2s ease;
+    }
+
+    .rec-link:hover {
+      background-color: #778da9;
+      color: #fbfcfd;
+      border-color: #778da9;
+      transform: translateY(-1px);
+    }
+
+    .rec-arrow {
+      font-size: 0.78rem;
+      opacity: 0.8;
+    }
+
+    /* 편지 아이콘 버튼 */
+    .letter-trigger-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .envelope-btn {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background-color: #fbfcfd;
+      border: 1px solid #b8c7d9;
+      color: #778da9;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(119, 141, 169, 0.14);
+      transition: all 0.22s ease;
+    }
+
+    .envelope-btn:hover {
+      background-color: #778da9;
+      color: #fbfcfd;
+      border-color: #778da9;
+      transform: translateY(-2px);
+    }
+
+    .envelope-label {
+      font-size: 0.74rem;
+      color: #6f8299;
+      letter-spacing: 0.04em;
+    }
+
+    /* 뒤로가기 버튼 */
+    .nav-action--back {
+      display: flex;
+      justify-content: flex-start;
+    }
+
+    .arrow-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background-color: #fbfcfd;
+      border: 1px solid #b8c7d9;
+      color: #24303e;
+      font-family: inherit;
+      font-size: 0.82rem;
+      padding: 10px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(119, 141, 169, 0.1);
+      transition: all 0.22s ease;
+    }
+
+    .arrow-btn:hover {
+      background-color: #778da9;
+      color: #fbfcfd;
+      border-color: #778da9;
+    }
+
+    /* 공통 엽서 스타일 */
+    .postcard {
+      background-color: #fbfcfd;
+      border: 1px solid #cbd6e3;
+      border-radius: 4px;
+      padding: 24px;
+      box-shadow:
+        0 14px 34px rgba(36, 48, 62, 0.09),
+        0 2px 6px rgba(119, 141, 169, 0.08);
+      position: relative;
+    }
+
+    .postcard::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(119, 141, 169, 0.12) 1px, transparent 0);
+      background-size: 16px 16px;
+      pointer-events: none;
+      border-radius: 4px;
+    }
+
+    /* 사진 엽서 */
+    .photo-frame {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background-color: #e4ebf2;
+      border: 1px solid #c8d4e2;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .photo-caption {
+      margin-top: 14px;
+      font-size: 0.8rem;
+      line-height: 1.65;
+      color: #4f637a;
+      min-height: 1.2em;
+    }
+
+    /* 편지 엽서 */
+    .letter-paper {
+      min-height: 420px;
+      padding: 32px 24px;
+      border: 1px dashed #b9c8da;
+      background-color: #f7fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .letter-greeting {
+      font-size: 0.95rem;
+      line-height: 1.85;
+      color: #24303e;
+    }
+
+    .letter-body {
+      font-size: 0.88rem;
+      line-height: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      flex: 1;
+      color: #24303e;
+    }
+
+    .letter-body p {
+      text-indent: 0.4em;
+    }
+
+    .letter-sign {
+      font-size: 0.86rem;
+      line-height: 1.85;
+      text-align: right;
+      margin-top: 16px;
+      white-space: pre-line;
+      color: #5c7088;
+    }
+
+    /* 숨김 처리 */
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 28px 14px 72px;
+      }
+
+      .vinyl-disc {
+        width: 200px;
+        height: 200px;
+      }
+
+      .postcard {
+        padding: 18px;
+      }
+
+      .letter-paper {
+        min-height: 360px;
+        padding: 22px 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="postcard-stack">
+    <!-- 상단 바: 단계 표시점 + 언어 선택 버튼 -->
+    <div class="top-bar">
+      <div class="step-indicator" aria-hidden="true">
+        <span class="step-dot active" id="dot-1"></span>
+        <span class="step-dot" id="dot-2"></span>
+      </div>
+
+      <nav class="lang-switch" aria-label="언어 선택">
+        <button type="button" class="lang-btn active" data-lang="ko">KR</button>
+        <span>/</span>
+        <button type="button" class="lang-btn" data-lang="en">EN</button>
+      </nav>
+    </div>
+
+    <!-- [1단계 화면] LP 회전 + 오늘의 추천 곡 3개 + 편지 아이콘 -->
+    <section id="stage-lp" class="stage lp-stage" aria-label="LP 화면">
+      <div class="vinyl-disc" role="img" aria-label="돌아가는 LP판"></div>
+
+      <div class="rec-box">
+        <div class="rec-title lang-ko">오늘의 추천 곡</div>
+        <div class="rec-title lang-en hidden">TODAY'S PICKS</div>
+
+        <div class="rec-links">
+          <a
+            class="rec-link"
+            href="https://youtu.be/MuCVJ8gnB3g?si=jsNHQd5lwfEKoEEE"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span class="lang-ko">01 · 마골피 / 비행소녀</span>
+            <span class="lang-en hidden">01 · Magolpy / A Delinquent Girl</span>
+            <span class="rec-arrow">↗</span>
+          </a>
+
+          <a
+            class="rec-link"
+            href="https://www.youtube.com/watch?v=UxiA_QlV4Es&list=RDUxiA_QlV4Es&start_radio=1"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span class="lang-ko">02 · 오월오일 / 청춘</span>
+            <span class="lang-en hidden">02 · OWALLOIL / youth</span>
+            <span class="rec-arrow">↗</span>
+          </a>
+
+          <a
+            class="rec-link"
+            href="https://www.youtube.com/watch?v=lfKcey6W6fo&list=RDEMfrQCt_o5r-ChH0Ua-_D0rg&index=6"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span class="lang-ko">03 · chicken97 / 나는 요즘</span>
+            <span class="lang-en hidden">03 · chicken97 / Latest Conversation</span>
+            <span class="rec-arrow">↗</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="letter-trigger-wrap">
+        <button
+          type="button"
+          class="envelope-btn"
+          id="to-letter-btn"
+          aria-label="편지 읽기"
+        >
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <rect x="2" y="4" width="20" height="16" rx="2" />
+            <path d="m22 6-10 7L2 6" />
+          </svg>
+        </button>
+        <span class="envelope-label lang-ko">편지 읽기</span>
+        <span class="envelope-label lang-en hidden">Read letter</span>
+      </div>
+    </section>
+
+    <!-- [2단계 화면] 사진 엽서 + 편지 엽서 -->
+    <div id="stage-letter" class="stage hidden">
+      <div class="nav-action--back">
+        <button type="button" class="arrow-btn" id="to-lp-btn">
+          <span aria-hidden="true">←</span>
+          <span class="lang-ko">LP 화면으로</span>
+          <span class="lang-en hidden">Back to LP</span>
+        </button>
+      </div>
+
+      <!-- 사진 엽서 -->
+      <section class="postcard postcard--photo" aria-label="사진 엽서">
+        <div class="photo-frame">
+          <img src="./image.jpg" alt="12월의 기록 사진" />
+        </div>
+        <div class="photo-caption lang-ko">2026년 12월 시작에서 당신께 드리는 편지</div>
+        <div class="photo-caption lang-en hidden">A letter sent to you at the start of December 2026</div>
+      </section>
+
+      <!-- 편지 엽서 -->
+      <section class="postcard postcard--letter" aria-label="편지 엽서">
+        <!-- 한국어 편지 내용 -->
+        <div class="letter-paper lang-ko">
+          <div class="letter-greeting">안녕하세요?</div>
+          <div class="letter-body">
+            <p>첫 번째 편지는 잘 받으셨는지요. 처음 시도해 보는 방식이라 서투른 티가 많이 나진 않았을까 전송 완료 후에도 괜히 더 기웃거리게 되더라고요. 오늘 막 12월이 시작되었습니다. 저는 벌써 새해를 준비하고 있어요. 그만큼 마음이 들뜹니다. 이곳의 눈은 여전히 녹지 않고 쌓여있어요. 그 덕에 창문을 열 때마다 훌쩍 여행을 떠나온 기분이 듭니다. 저는 연말 연초를 유독 좋아해요. 이때의 마음가짐은 새하얀 눈밭 같습니다. 일 년 동안 얼룩 진 자국들이 전부 눈에 덮여 없었던 일이 된 것 같아요. 백지를 마주할 때 이걸 또 언제 다 채워 나가야 하나 하는 막막함보다 무작정 가슴이 뛰는 걸 보면 아직 청춘인가 봅니다.</p>
+
+            <p>저는 시작을 참 잘합니다. 아마 단순해서 그런 게 아닐까 싶어요. 분명한 걸 좋아해서 그런 것 같기도 하고요. 사실 따지고 보면 저는 단순한 사람은 아닙니다. 사람은 자기가 되고 싶은 모습으로 자신을 소개하는 경향이 있대요. 저는 단순해지고 싶은 사람인가 봅니다. 저라고 시작이 무섭지 않은 건 아니에요. 오스트리아로 오던 날, 공항에서 얼마나 울었는지 몰라요. 나는 아직 다음 단계로 나아갈 준비가 전혀 되지 않았는데 모든 걸 처음부터 시작해야 한다는 게 무서웠어요. 경유를 위해 대만에 내려서 한 일은 호주로 돌아가는 비행기표를 찾아보는 거였습니다. 어찌저찌 마음을 추스르고 하루 종일 대만 시내를 돌아다녔어요. 지옥인 마음을 이끌고 돌아다니며 필요한 물건을 사고, 친구를 사귀고, 사진도 찍었습니다. 인간은 낯선 것을 보았을 때 가장 먼저 부정적인 감정을 갖는대요. 처음 보는 거라서 어떻게 다루어야 하는지 모르고, 어려우니 난 못해 그냥 안 할래하고 그만두는 거요. 사실 그건 전부 낯설어서 그런 거래요. 우리가 두려움을 느끼는 대부분은 이름이 잘못 붙여져 있습니다. 그건 아마도 ‘새로움’일 거예요. 저는 아직도 무언가를 시작하기 전에 혼자 되뇝니다. 유독 자신의 무능력함을 못 견디는 저에게, 이건 그저 새로운 거라서 그런 거다 시간이 지나면 다 괜찮아진다고요. 그러면 또 단순해져서 울고불고 했던 건 다 잊고 또 새로운 시작을 하는 것, 반복의 굴레입니다.</p>
+
+            <p>저를 자주 힘들게 하는 것은 아무래도 주로 금전적인 것입니다. 언젠가 나는 돈을 많이 벌 거라 확신하지만 과연 그 방법은 뭘까 고민하곤 해요. 마침, 책에서 이런 구절을 읽었습니다. 우리는 왜 이렇게 열심히 돈을 벌어야 하는 거냐는 질문에 ‘나’라는 인격체를 지켜내고, 내가 되고 싶은 모습의 ‘나’를 부양하기 위한 것이란 대답이었습니다. 그렇습니다. 나는 지키고 싶은 어떠한 모습의 ‘내’가 있습니다. 학교 졸업을 일 년 앞두고 나는 어떤 직업을 가지고 싶은가 고민하게 되는 시기가 왔어요. 저에게 직업은 ‘꿈’이라기 보단 꿈을 이루기 위한 ‘중간 목표’에 더 가깝습니다. 되고 싶은 '나'의 모습이 되기 위한 수단 같은 거죠. 오래전에 나를 소개할 때 어떤 직업의 이름표를 달아야 할까, 과연 내가 그렇게 불릴 자격이 있는 사람이 될 수 있을지 고민했던 적이 있어요. 특히 예술가라는 이름은 아직도 제게 너무 어색합니다. 올해 여름을 앓고 저는 그 답을 찾은 것 같습니다. 살아간다는 건 ‘나’란 사람을 구체화해 가는 과정 같아요. 그 과정에서 저는 감독도, 작가도, 무엇도 될 수 있겠지요. 저는 딱 ‘나’만큼, 내 몫의 세상을 이해할 수 있다면 충분할 것 같습니다. 온전히 나로 살아가는 삶. 나만이 할 수 있는 것. 저런 이야기가 있다면 이런 이야기도 있는 거니까요. 누군가는 이런 이야기를 해야 하지 않겠습니까?</p>
+
+            <p>저는 여름이 되면 유독 맥없이 나약해집니다. 더위에 약하다기보단 이상하게 7월이 힘겹습니다. 한 해 딱 중간을 지나 하반기로 들어서는 문턱이라 그런 걸까요. 매년 7월이 되면 저는 그 어느 때보다 하찮아지는 것 같아요. 지난 7월은 처음으로 오스트리아 린츠에서 여름을 났습니다. 모두가 고향으로 돌아가 학교는 텅 비었어요. 외부인으로 이곳에 남아 있다는 건 꽤 어리둥절한 경험이었습니다. 수업이 없으니, 무엇을 해야 할지 모르겠더라고요. 한국이었으면 좋아하는 카페에 가 새로 나온 음료를 마시고, 끄적끄적 글을 썼겠지만, 이곳엔 제가 좋아하는 카페도, 오래 머무를 수 있는 곳도 없어 길을 잃은 것 같았어요. 하루는 무작정 수영복을 사 기숙사 근처 강에 갔습니다. 수영을 하고 싶었다기보단 그냥 물에 들어가고 싶었어요. 이대로 여름을 보낸다면 너무 아쉬울 것 같아 미루고 미루다 집을 나섰습니다. 막상 가서는 물에 들어갔다 얼마 있지 못하고 나왔지만 말이에요. 이곳에서만 할 수 있는 무언가를 해보고 싶었습니다. 유럽에서의 여름, 강에 뛰어들어 자연 만끽하기. 유럽에 산다는 건 제게 그다지 특별하지 않아요. 똑같이 밥을 먹고, 책을 읽고, 하늘을 올려다봅니다. 익숙함은 안정감을 주지만 동시에 아름다움에서 느낄 수 있는 감동을 무뎌지게 합니다. 감동도 외로움 앞에선 시덥잖은 돌맹이일 뿐입니다. 그러다 문득 특별할 거 하나 없던 여름밤에 벅찬 행복감을 느꼈습니다. 어릴 적 꿈꾸었던 순간의 사실은 지금이지 않을까 싶어서요. 대단한 꿈을 꾸었고, 나는 거기까지 아직 도달하지 못했지만 우리는 어쩌면 이미 그곳에서 살고 있을지도 몰라요. 영어를 잘하고 싶었고, 예술 공부를 하고 싶었고, 온전한 내 방에서 자유롭게 살고 싶었던 어린 날의 나. 나는 지금 영어로 말하고 있고, 예술 대학에서 공부하고, 온전한 나만의 방에서 이 글을 쓰고 있습니다. 하루 쌓여 하루 살았던 게 어느덧 스물여섯 번째 여름을 맞아 달큼한 복숭아를 베어 물었습니다.</p>
+
+            <p>또 하나 알아낸 것이 있습니다. 불안의 다른 말은 자유라는 것입니다. 자유를 가지려면 그에 딸려오는 불안을 필연적으로 가져야 합니다. 무계획 여행을 좋아하시나요? 이전엔 여행을 가면 주어진 시간 동안 그곳에서만 할 수 있는 최대한 많은 것을 보고 느끼려 무리했었던 것 같습니다. 이 순간이 다시 오지 않을지도 모른다는 생각이 절 더 바삐 움직이게 했습니다. 지금은 여행을 좋아하지 않아요. 어디론가 떠난다는 기대보다 짐을 싸고, 멀리 이동해야 한다는 것에서 오는 번거로움이 더 큽니다. 대부분 혼자 여행을 했던 경우가 더 많아서 그랬던 것 같기도 해요. 저는 혼자보다 동행과의 여행을 더 좋아하는 사람이라는 것을 타지 생활 후에 알았습니다. 이처럼 취향의 변화를 자각할 때마다 한 번씩 이전엔 안 그랬는데 왜 이러지? 하고 울적했던 적이 있어요. 전과 다르게 바뀐 나의 모습이 내 마음에 들지 않거나 적응되지 않았을 때 더 그랬습니다. 이전에 내가 사라진 것이 아닌 구체화된 것이란 걸 이제는 알고 있어요. 불안은 이렇게 나를 알아갈 수 있는 수단이 되기도 합니다. 자유로울 때만이 할 수 있는 것이지요. 이렇듯 자유와 불안은 한 세트라 제게 병과 약을 함께 줍니다. 불안에 질려 만약 내가 쭉 한국에 살았으면 어땠을까 상상해 본 적이 있는데요. 매일 똑같은 시간에 출퇴근하고, 주말엔 친구들을 만나 맥주 한 잔 시원하게 들이켜는 삶. 안정감이 주는 행복이 확실하게 보였으나 그래도 불안이 제게 주는 행복이 더 커 금방 생각의 꼬리를 잘라버렸습니다. 안정감의 다른 말은 권태려나요? 저는 불안보다 권태를 더 견디기 힘들어하는 사람이란 것도 타지 생활을 하며 알았습니다. 그러나 이따금씩 타인의 권태가 부러워지는 순간이 있습니다. 남의 떡이 커보이는 건 어쩔 수 없나봅니다.</p>
+
+            <p>스무 살, 당시 어떤 책을 읽었는지 기억은 나지 않지만, 그 책을 읽은 후 저는 ‘잘했어’라는 말을 안 좋아하게 되었어요. 그 이후로 저는 칭찬을 구체적으로 하는 습관이 생겼습니다. ‘잘했어’를 싫어하게 된 이유는 뚜렷하게 기억나진 않아요. 아마 너무 가볍게 느껴져 그랬던 것 같습니다. 수직적인 관계에서 하는 말 같지 않나요? 지금은 그다지 개의치 않아요. 딱히 싫어하지도, 좋아하지도 않습니다. 여전히 좋아하지 않는 말도 있어요. 저는 ‘불쌍하다’라는 말을 사용하지 않습니다. 개인적인 경험에서 온 콤플렉스일 수도 있어요. 나는 정말 괜찮은데 누가 연민을 건네면 황당하다 못해 불쾌감을 일 수도 있습니다. 타인을 내 멋대로 연민하고 동정의 손길을 건네는 건 선행이라기보단 자아도취라 하는 게 더 적합하지 않나요? 의도가 선해도 타인이 필요치 않으면 그건 되려 실례가 되니까요. 함부로 타인의 삶을 판단하지 않기 위해 부단히 노력하고 있으나 가끔 무례를 저지릅니다. 공부를 더 해야겠어요. 제 무지로 누군가를 다치게 하고 싶지 않아요. 선한 사람이 되려 매일 노력하는 사람이 되고 싶습니다.</p>
+
+            <p>어릴 때 누가 무심코 제게 던진 착한 척한다는 말 한 번에 주눅이 들어 종일 갇혀있던 적이 있어요. 지금 보면 착한 척하는 사람이 제일인 것 같습니다. 착해 보이려면 얼마나 많은 노력이 들어가는지 너무 잘 아는 사람이 되었어요. ‘하는 척’ 그 자체의 목적은 선행이니 그것도 역시 선으로 볼 수 있지 않나요? 저는 이제 착한 척하는 사람이 좋습니다. 노력하고 애쓰는 사람이 좋아요. 더 나아가려 노력하는 사람을 미워하는 게 오히려 못 됐다 싶습니다. 저는 천재보단 노력하는 사람한테 더 매력을 느끼는 경향이 있어요. 정확히는 천재가 아님에도 꾸준히 제빛을 내려 노력해 결국은 해내는 사람이 좋아요. 그 사람들만이 가진 눈동자가 있다는 것을 아세요? ‘눈빛이 살아있다’라는 말은 이런 데에서 비롯된 것이 분명합니다. 밤하늘의 별을 올려다보는 두 눈에만 담길 수 있는 별빛이 있어요. 가야 할 내일이 있는 사람처럼 저 역시 별을 쫓아 꿈을 꿉니다. 당신은 어떤 꿈을 꾸고 있나요?</p>
+
+            <p>이상 기후의 연속입니다. 이전에 겪어보지 못한 불안이 태어납니다. 어떻게 다루어야 할지 모르는 이것을 우리는 끌어안고 잠들어야 합니다. 하늘이 형형색색으로 물들어 감탄을 자아낼 때 저는 지구 종말을 상상합니다. 이것은 이 별이 보여주는 마지막 축복, 환희, 원망, 그리고 저주. 별의 죽음이 얼마나 장엄하고 아름다울지. 곧 눈이 멀어 별의 장례식에 제대로 울지 못할지도 모릅니다. 한 번 더 하늘을 올려다보고 구름 한 점 없는 회색빛 얼굴을 두 눈에 머금습니다. 안녕. 나는 또 오늘에서 내일로 갑니다.</p>
+          </div>
+          <div class="letter-sign"></div>
+        </div>
+
+        <!-- 영어 편지 내용 (한국어 수정본 반영) -->
+        <div class="letter-paper lang-en hidden">
+          <div class="letter-greeting">Hey there,</div>
+          <div class="letter-body">
+            <p>Did the first letter make it to you okay? Since this is a whole new format for me, I kept hovering around wondering if it felt way too clumsy even after I hit send. December just started today, and I’m already getting ready for the new year. That alone has me pretty excited. The snow here still hasn’t melted—it’s just sitting there piled up, so every time I open the window it feels like I just stepped off on a trip. I really have a soft spot for the turn of the year. The headspace right now feels like a fresh blanket of snow, like all the messy smudges from the past year got covered up and turned into things that never even happened. When I look at a blank page and feel my heart race instead of dreading how I’ll ever fill it up, I guess I’m still young enough for that.</p>
+
+            <p>I’m actually pretty good at starting things. Maybe because I’m simple, or maybe because I just like things to be clear-cut. Though if we’re being honest, I’m not really a simple person. People tend to introduce themselves as who they want to be—so maybe I’m just someone who wants to become simpler. It’s not like starting doesn’t scare me, either. You wouldn’t believe how much I cried at the airport on my way to Austria. I felt nowhere near ready for the next chapter, and starting everything from scratch terrified me. The very first thing I did during my layover in Taiwan was look up flights back to Australia. Somehow I pulled myself together and walked around downtown Taiwan all day. Dragging a mind that felt like hell with me, I bought what I needed, made friends, and took photos anyway. They say when humans see something unfamiliar, our first reaction is negative. We don’t know how to handle it because we’ve never seen it before, it feels hard, so we tell ourselves we can’t do it and just quit. Honestly, most of that is just because it’s new. Most of the fear we feel has the wrong label on it—it’s probably just "newness." I still whisper to myself before starting something. Especially when I can’t stand feeling incompetent, I remind myself: it’s only because it’s new, and it’ll be fine once time passes. Then I get simple again, forget all the crying and sobbing, and start something new all over—it’s a loop.</p>
+
+            <p>What trips me up most often is money, honestly. I’m sure I’ll make good money someday, though I do catch myself wondering how. Right around then, I read a line in a book that stuck with me. Asked why we work so hard to earn money, the answer was to protect yourself as a person and to support the version of yourself you want to become. Yeah—there is a version of me I want to hold onto. With a year left before graduation, I’m at that point where I’m thinking about what kind of job I want. To me, a job isn’t really a "dream"—it’s closer to a stepping-stone on the way to one, like a way to become the "me" I want to be. A while back, I used to wonder what job title to put on my name tag when introducing myself, or if I’d even deserve to be called that. The word "artist," especially, still feels way too awkward to me. After getting through this past summer, I feel like I found my answer. Living feels like shaping who "I" am bit by bit. Along the way, I could be a director, a writer, anything really. I think it’s enough if I can understand my slice of the world just as much as I am "me." A life lived fully as myself, doing things only I can do. If there are stories like that over there, there are stories like this over here too. Someone has to tell them, right?</p>
+
+            <p>Summer really drains me in a quiet, fragile way. It’s not even just hating the heat—July just hits me weird every year. Maybe because it’s the threshold right in the middle of the year heading into the second half, I feel smaller than usual every July. Last July was my first time spending summer in Linz, Austria. Everyone went home and the campus was completely empty. Staying behind as an outsider felt pretty disorienting. With no classes, I didn’t quite know what to do with myself. Back in Korea I’d go to a cafe I like, order a seasonal drink, and scribble a bit, but here I didn’t have my go-to cafe or a spot to linger in, so I felt a little lost. One day I randomly bought a swimsuit and headed to the river near my dorm. Less because I wanted to swim, and more because I just wanted to get in the water. I figured I’d regret letting summer slip by like that, so after putting it off forever I finally walked out the door. Once I got there, I barely stayed in the water for a minute before getting back out, though. I wanted to do something you can only do here—summer in Europe, jumping into a river and taking in nature. Living in Europe doesn’t feel all that special day to day. I eat, read, and look up at the sky just like anywhere else. Familiarity gives you comfort, sure, but it also dulls how deeply beauty moves you—and next to loneliness, even being moved feels like a worthless little stone. Then out of nowhere on an ordinary summer night, a wave of happiness hit me: maybe the moment I’d dreamed of as a kid is right now. I had big dreams, and I’m not all the way there yet, but maybe we’re already living inside them in some way. The younger me who wanted to speak English well, study art, and live freely in a room of my own—right now I’m speaking English, studying at an art university, and writing this in my own room. Day by day, before I knew it, my twenty-sixth summer came around and I bit into a sweet peach.</p>
+
+            <p>Another thing I’ve figured out: another word for anxiety is freedom. If you want freedom, you inevitably have to hold onto the anxiety that comes with it. Do you like unplanned trips? Before, whenever I traveled, I used to push myself to see and feel as much as I possibly could in the time I had. The thought that this moment might never come back kept me rushing. Now I don’t really like traveling that much. The hassle of packing up and moving far away feels bigger than the excitement of leaving. Maybe it’s because I traveled alone most of the time. Living away from home made me realize I’m someone who enjoys traveling with company more than going solo. Every once in a while when I notice my tastes shifting, I’ve felt down thinking, "Why am I like this when I didn’t used to be?"—especially when a changed side of me feels unfamiliar or doesn’t sit right. Now I know the old me didn’t disappear; it just got more defined. Anxiety can be a way to get to know yourself, too, and you can only do that when you’re free. Freedom and anxiety come as a set, handing me both the sickness and the cure at once. Getting tired of the anxiety, I’ve wondered what it would’ve been like if I’d just stayed in Korea—commuting at the same time every day, meeting friends on weekends for a cold beer. That kind of stability looked genuinely happy, though the happiness anxiety gives me was still bigger, so I cut that thought short pretty fast. Could another word for stability be boredom? Being abroad taught me I struggle more with boredom than with anxiety. Still, sometimes I catch myself envying other people’s boredom. I guess the grass really always looks greener.</p>
+
+            <p>When I was twenty, I don’t remember what book I read, but after that I started disliking the phrase "Good job." Ever since, I’ve tried to give more specific compliments. I can’t clearly remember why I came to dislike "Good job"—maybe it just felt too light, like something said in a top-down relationship. I don’t really care anymore; I don’t particularly hate it or like it now. There is a word I still don’t like, though: "pity." Maybe it’s a complex from personal experience, because when you feel completely fine and someone hands you pity, it can go past feeling absurd and actually feel offensive. Offering pity and sympathy on your own terms feels less like a good deed and more like self-indulgence, don’t you think? Even with good intentions, if the other person doesn’t need it, it ends up being rude instead. I try hard not to judge other people’s lives casually, though I still slip up and act rude sometimes. I’ve got more learning to do. I don’t want to hurt anyone out of my own ignorance. I want to be someone who tries every day to be a good person.</p>
+
+            <p>When I was younger, someone casually saying I was just "pretending to be nice" would make me shrink up and stay trapped in my own head all day. Looking at it now, I think people who try to look nice are the best. I know firsthand how much effort it takes just to come across as kind. If the purpose of "pretending" itself is doing good, doesn’t that count as good too? I like people who try to be nice now. I like people who put in the effort and push themselves. Hating someone for trying to move forward feels a lot meaner to me. I tend to be more drawn to people who work hard than to geniuses—more specifically, people who aren’t geniuses yet steadily put in the effort to shine in their own way and pull it off in the end. You know how they have a certain look in their eyes? "Eyes full of life" definitely comes from that. There’s starlight that can only fit inside two eyes looking up at the night sky. Just like someone with a tomorrow to head toward, I chase the stars and dream, too. What kind of dreams are you chasing?</p>
+
+            <p>It’s just one unusual weather pattern after another, giving birth to a kind of anxiety we’ve never felt before—and we have to pull it close and go to sleep with it even when we don’t know how to hold it. When the sky turns all kinds of colors and takes your breath away, I end up picturing the end of the world: the planet’s last blessing, joy, resentment, and curse all at once. How grand and beautiful a star’s death must be. Maybe I’ll go blind soon and won’t even be able to cry properly at its funeral. I look up at the sky one more time and take in a completely cloudless gray face with both eyes. Bye for now. I’m heading from today into tomorrow again.</p>
+          </div>
+          <div class="letter-sign"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const buttons = document.querySelectorAll('.lang-btn');
+    const koElements = document.querySelectorAll('.lang-ko');
+    const enElements = document.querySelectorAll('.lang-en');
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const selected = btn.dataset.lang;
+
+        buttons.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        if (selected === 'ko') {
+          koElements.forEach((el) => el.classList.remove('hidden'));
+          enElements.forEach((el) => el.classList.add('hidden'));
+          document.documentElement.lang = 'ko';
+        } else {
+          enElements.forEach((el) => el.classList.remove('hidden'));
+          koElements.forEach((el) => el.classList.add('hidden'));
+          document.documentElement.lang = 'en';
+        }
+      });
+    });
+
+    const stageLp = document.getElementById('stage-lp');
+    const stageLetter = document.getElementById('stage-letter');
+    const toLetterBtn = document.getElementById('to-letter-btn');
+    const toLpBtn = document.getElementById('to-lp-btn');
+    const dot1 = document.getElementById('dot-1');
+    const dot2 = document.getElementById('dot-2');
+
+    toLetterBtn.addEventListener('click', () => {
+      stageLp.classList.add('hidden');
+      stageLetter.classList.remove('hidden');
+      dot1.classList.remove('active');
+      dot2.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    toLpBtn.addEventListener('click', () => {
+      stageLetter.classList.add('hidden');
+      stageLp.classList.remove('hidden');
+      dot2.classList.remove('active');
+      dot1.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  </script>
+</body>
+</html>
